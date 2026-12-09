@@ -2,6 +2,12 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Keypair } from '@solana/web3.js';
 import bs58 from 'bs58';
 
+// These tests run real PBKDF2 at production strength (600,000 iterations, plus the
+// legacy 310,000 path). A derivation takes well under a second on an idle machine but
+// can pass the 5s default on a loaded one, and a timed-out unlock cascades into
+// "Vault is locked" failures in later tests, so give each test a wider budget.
+vi.setConfig({ testTimeout: 60_000 });
+
 /** In-memory Web Storage, enough for the store module. */
 class MemoryStorage {
   #data = new Map();
