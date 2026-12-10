@@ -1,9 +1,9 @@
 # Library reference
 
-`pumpvault` is usable without its interface. Every module runs in both Node 20+ and the browser.
+`pumpvault` is usable without its interface. Every module runs in both Node (22.20+ or 24.5+) and the browser. The package is not published to npm, so install it from GitHub.
 
 ```bash
-npm install pumpvault
+npm install github:nirholas/pumpvault
 ```
 
 | Import | What it holds |

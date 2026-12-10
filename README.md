@@ -1,11 +1,6 @@
-# pumpvault
+# pumpvault: launch pump.fun coins, claim creator fees and rescue exposed Solana wallets
 
-<!-- three.ws:badges -->
-[![GitHub stars](https://img.shields.io/github/stars/nirholas/pumpvault?style=flat&logo=github)](https://github.com/nirholas/pumpvault/stargazers) [![Last commit](https://img.shields.io/github/last-commit/nirholas/pumpvault?style=flat)](https://github.com/nirholas/pumpvault/commits) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat)](https://github.com/nirholas/pumpvault/pulls) [![AI agent friendly](https://img.shields.io/badge/AI%20agents-AGENTS.md%20%2B%20llms.txt-6d5dfc?style=flat)](https://github.com/nirholas/pumpvault/blob/HEAD/AGENTS.md)
-<!-- /three.ws:badges -->
-
-
-Launch coins on [pump.fun](https://pump.fun), claim the creator fees they earn, and get funds out of a wallet whose key has leaked. Everything runs in the browser: keys are generated locally, encrypted with your passphrase, and never sent anywhere.
+pumpvault is a non-custodial toolkit, a browser app plus a CLI and a JavaScript library, that launches coins on [pump.fun](https://pump.fun), claims the creator fees they earn, and gets funds out of a Solana wallet whose key has leaked, using atomic Jito bundles. In the browser app, keys are generated locally, encrypted with your passphrase, and never sent anywhere.
 
 ```
 pumpvault
@@ -47,7 +42,7 @@ Every bundle tips exactly once, in its last transaction, so a tip is only ever p
 ```bash
 git clone https://github.com/nirholas/pumpvault
 cd pumpvault
-npm install
+npm install               # Node 22.20+ or 24.5+
 cp .env.example .env      # optional: set RPC_URL to a paid endpoint
 npm run dev               # web app on :5173, proxy on :8787
 ```
@@ -110,11 +105,13 @@ VICTIM_SECRET=<base58> FUNDER_SECRET=<base58> \
   npx pumpvault rescue --to <safe-wallet> --tokens
 ```
 
+pumpvault is not published to npm. After `npm install` in the clone, `npx pumpvault` runs the bundled CLI from the repository root; from anywhere else use `node /path/to/pumpvault/cli/pumpvault.mjs`.
+
 Keys are read from environment variables or keypair files, never from arguments, because other users on a machine can read a process list. Anything that spends prints a summary and waits for confirmation unless you pass `--yes`. Full help: `npx pumpvault --help`.
 
 ## Library
 
-Every piece is importable on its own, with no UI attached:
+Every piece is importable on its own, with no UI attached. The package is not on npm, so install it from GitHub (`npm install github:nirholas/pumpvault`):
 
 ```js
 import { Connection, Keypair } from '@solana/web3.js';
@@ -192,6 +189,40 @@ Tests cover the parts where a mistake costs money or leaks a key: secret-key par
 - On-chain work through [`@pump-fun/pump-sdk`](https://www.npmjs.com/package/@pump-fun/pump-sdk) 4.0 and [`@pump-fun/pump-swap-sdk`](https://www.npmjs.com/package/@pump-fun/pump-swap-sdk) 2.1, which cover the October 2026 Pump and PumpSwap upgrade. Account reads go through the SDK decoders, which accept both the shorter pre-upgrade layouts and the longer current ones, and read the pool's `virtual_quote_reserves` as the signed value it is.
 
 
+
+## FAQ
+
+### How do I claim pump.fun creator fees?
+
+Open the Claim page, enter the creator address, and claim with the creator key, or run `CREATOR_SECRET=<base58> npx pumpvault claim --to <safe-wallet>`. Every claim first runs `sweep_creator_fee` for each bonding curve and PumpSwap pool that still holds fees, then collects, all in one Jito bundle. See [Fees waiting on the curve and in the pool](#fees-waiting-on-the-curve-and-in-the-pool).
+
+### Why does my coin show no creator fees to claim?
+
+pump.fun routes creator fees to one of four places: the creator vault, a fee-sharing config, traders (cashback), or token holders (holder rewards). Only the first can be claimed by the creator with `collect`; a fee-sharing coin is paid out with `distribute`. Fees from a coin paired with a quote mint other than SOL (USDC, another pump coin) are kept in that mint, which the SOL claim does not collect. See [Fee routing](#fee-routing-and-why-a-coin-sometimes-cannot-be-claimed).
+
+### How do I move funds out of a Solana wallet whose private key leaked?
+
+Use Rescue with three wallets: the exposed wallet, a clean wallet that pays the fee and the Jito tip, and a safe destination. The exposed wallet only signs, and collecting fees, draining SOL and moving tokens land in one atomic bundle, so no slot leaves a balance exposed to a sweeper bot. CLI: `VICTIM_SECRET=<base58> FUNDER_SECRET=<base58> npx pumpvault rescue --to <safe-wallet> --tokens`.
+
+### Does pumpvault ever see my private key?
+
+No. Keys are generated in the browser with `crypto.getRandomValues`, encrypted with AES-256-GCM under a PBKDF2-SHA256 key (600,000 iterations), stored in `localStorage`, and transactions are signed locally and posted to Jito from your browser. The bundled server only serves static files and forwards three requests. The trade-offs are in [docs/security.md](docs/security.md).
+
+### What is a Jito bundle, and what happens if one fails?
+
+A bundle is a set of transactions that land in one block, in order, with nothing between them, or do not land at all. Each bundle tips once, in its last transaction. A dropped bundle costs nothing but the network fee.
+
+### How much SOL does a launch need?
+
+About 0.03 SOL for rent and fees plus whatever you want as your first buy, so roughly 0.05 SOL covers a launch. The cost panel itemises rent, first buy, tip and fees before you confirm.
+
+### Is pumpvault on npm?
+
+No. Clone the repository for the app and the CLI, or install the library with `npm install github:nirholas/pumpvault`. Entry points: `pumpvault`, `pumpvault/keys`, `/vault`, `/jito`, `/pump`, `/fees`, `/atomic`.
+
+### Which Node version does it need?
+
+Node 22.20 or newer, or 24.5 or newer (`engines.node` in `package.json`). CI runs lint, tests and build on Node 22 and 24.
 
 ## Star History
 

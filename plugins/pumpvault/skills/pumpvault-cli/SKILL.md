@@ -5,7 +5,7 @@ description: Use the pumpvault CLI to read a Solana wallet's balance and pump.fu
 
 # pumpvault CLI
 
-pumpvault is a non-custodial toolkit for pump.fun creators. The CLI (`cli/pumpvault.mjs`, bin name `pumpvault`) runs the same flows as the web app. The package is not published to npm, so run it from a clone. Node 20 or newer is required.
+pumpvault is a non-custodial toolkit for pump.fun creators. The CLI (`cli/pumpvault.mjs`, bin name `pumpvault`) runs the same flows as the web app. The package is not published to npm, so run it from a clone. Node 22.20 or newer (or 24.5 or newer) is required.
 
 ## Install
 

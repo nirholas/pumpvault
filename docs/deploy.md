@@ -1,6 +1,6 @@
 # Deploying
 
-pumpvault is a static site plus a small proxy. Anywhere that runs Node 20 works.
+pumpvault is a static site plus a small proxy. Anywhere that runs Node 22.20 or newer (or 24.5 or newer) works, the range `engines.node` in `package.json` declares.
 
 ## Any Node host
 
@@ -15,7 +15,7 @@ RPC_URL=https://your-endpoint PORT=8787 npm start
 ## Docker
 
 ```dockerfile
-FROM node:20-slim
+FROM node:22-slim
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci

@@ -18,7 +18,11 @@
     "jito",
     "creator-fees",
     "launchpad",
-    "wallet"
+    "wallet",
+    "pumpswap",
+    "jito-bundles",
+    "wallet-rescue",
+    "non-custodial"
   ],
   "engines": {
     "node": "^22.20.0 || >=24.5.0"
