@@ -74,7 +74,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "bigint-buffer": "file:vendor/bigint-buffer",
-    "concurrently": "^9.2.5",
+    "concurrently": "^10.1.0",
     "elliptic": "file:vendor/elliptic",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
